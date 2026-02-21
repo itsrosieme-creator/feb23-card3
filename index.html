@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>С 23 февраля 🎖</title>
+
+  <!-- Красивый шрифт -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --gold:#FFD54A;
+      --bg1:#070A12;
+      --bg2:#0B1020;
+      --glass: rgba(255,255,255,0.07);
+      --stroke: rgba(255,255,255,0.14);
+    }
+
+    body{
+      margin:0;
+      height:100vh;
+      overflow:hidden;
+      color:#fff;
+      background:
+        radial-gradient(1200px 800px at 20% 10%, rgba(255, 215, 0, 0.18), transparent 60%),
+        radial-gradient(900px 700px at 80% 30%, rgba(0, 170, 255, 0.14), transparent 55%),
+        radial-gradient(900px 900px at 50% 120%, rgba(255, 80, 120, 0.12), transparent 55%),
+        linear-gradient(135deg, var(--bg1), var(--bg2) 45%, #090B12);
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    }
+
+    /* 3D фон */
+    canvas{
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+    }
+    #bg3d{ z-index: 1; }
+    #fx{ z-index: 2; }
+
+    .wrap{
+      position:relative;
+      z-index:3;
+      height:100vh;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      padding:24px;
+      perspective: 900px;
+    }
+
+    .card{
+      width:min(700px, 94vw);
+      padding:38px 30px;
+      border-radius:24px;
+      background: var(--glass);
+      border:1px solid var(--stroke);
+      box-shadow: 0 24px 70px rgba(0,0,0,0.60);
+      backdrop-filter: blur(14px);
+      text-align:center;
+      position:relative;
+      overflow:hidden;
+      transform-style: preserve-3d;
+      will-change: transform;
+      opacity:0;
+      transform: translateY(10px);
+      animation: cardIn .9s ease forwards;
+    }
+
+    @keyframes cardIn{
+      to { opacity:1; transform: translateY(0); }
+    }
+
+    /* блик */
+    .card::before{
+      content:"";
+      position:absolute;
+      top:-40%;
+      left:-60%;
+      width:220%;
+      height:180%;
+      background: linear-gradient(
+        115deg,
+        transparent 35%,
+        rgba(255,255,255,0.12) 45%,
+        transparent 55%
+      );
+      transform: rotate(10deg);
+      animation: shine 6s ease-in-out infinite;
+      pointer-events:none;
+    }
+
+    @keyframes shine{
+      0%   { transform: translateX(-22%) rotate(10deg); opacity:0; }
+      18%  { opacity:1; }
+      38%  { transform: translateX(22%) rotate(10deg); opacity:0; }
+      100% { transform: translateX(22%) rotate(10deg); opacity:0; }
+    }
+
+    .badge{
+      display:inline-flex;
+      gap:10px;
+      align-items:center;
+      padding:10px 14px;
+      border-radius:999px;
+      background: rgba(255, 215, 0, 0.10);
+      border: 1px solid rgba(255, 215, 0, 0.22);
+      font-size: 14px;
+      letter-spacing: 0.2px;
+      margin-bottom: 14px;
+      animation: pulseGold 2.2s ease-in-out infinite;
+    }
+
+    @keyframes pulseGold{
+      0%,100%{ transform: scale(1); box-shadow: 0 0 0 rgba(255,215,0,0); }
+      50%{ transform: scale(1.03); box-shadow: 0 0 26px rgba(255,215,0,0.18); }
+    }
+
+    h1{
+      margin: 0 0 10px;
+      font-family: "Playfair Display", serif;
+      font-weight: 700;
+      font-size: 44px;
+      line-height: 1.05;
+      letter-spacing: 0.2px;
+      opacity:0;
+      animation: fadeUp .8s ease forwards;
+    }
+
+    .text{
+      margin: 0 auto;
+      max-width: 58ch;
+      font-size: 18px;
+      line-height: 1.7;
+      opacity:0;
+      animation: fadeUp .95s ease forwards;
+      animation-delay: .15s;
+      color: rgba(255,255,255,0.86);
+    }
+
+    .gold{ color: var(--gold); font-weight: 600; }
+
+    @keyframes fadeUp{
+      from { opacity:0; transform: translateY(10px); }
+      to   { opacity:1; transform: translateY(0); }
+    }
+
+    .btn{
+      margin-top: 18px;
+      background: linear-gradient(135deg, #FFD54A, #FFB000);
+      color:#101010;
+      padding: 12px 18px;
+      border:none;
+      border-radius: 12px;
+      font-size: 16px;
+      cursor:pointer;
+      transition: transform .15s ease, filter .2s ease;
+      font-weight: 700;
+    }
+    .btn:hover{ transform: translateY(-2px); filter: brightness(1.03); }
+    .btn:active{ transform: translateY(0); }
+
+    #messageBox{
+      margin-top: 16px;
+      padding: 18px 18px;
+      border-radius: 16px;
+      background: rgba(0,0,0,0.25);
+      border: 1px solid rgba(255,255,255,0.12);
+      text-align: center;
+
+      opacity:0;
+      transform: translateY(6px);
+      transition: opacity .9s ease, transform .9s ease;
+    }
+    #messageBox.show{
+      opacity:1;
+      transform: translateY(0);
+    }
+
+    .sign{
+      margin-top: 12px;
+      font-family: "Playfair Display", serif;
+      font-size: 18px;
+      color: rgba(255,255,255,0.90);
+    }
+  </style>
+</head>
+
+<body>
+  <!-- 3D фон -->
+  <canvas id="bg3d"></canvas>
+  <!-- фейерверки -->
+  <canvas id="fx"></canvas>
+
+  <div class="wrap">
+    <div class="card" id="card">
+      <div class="badge">🎖 23 февраля • День защитника Отечества</div>
+
+      <h1>С 23 февраля!</h1>
+
+      <p class="text">
+        Пусть твой путь будет спокойным и уверенным, а сердце — <span class="gold">сильным</span> и светлым.
+        Желаю крепкого здоровья, внутренней опоры и ясных целей.<br/>
+        Пусть рядом будут люди, которые верят в тебя, и пусть удача приходит тихо — но точно. ✨
+      </p>
+
+      <button class="btn" onclick="celebrate()">🎆 Запустить фейерверк</button>
+
+      <div id="messageBox">
+        Пусть каждый день приносит уважение, силу и вдохновение — и пусть в доме всегда будет тепло.
+        <div class="sign">— с теплом, <span class="gold">Вахобзода Гулрухсор</span></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ===== Helpers =====
+    function clamp(v, min, max){ return Math.max(min, Math.min(max, v)); }
+    function rand(min, max){ return Math.random() * (max - min) + min; }
+
+    // ===== 3D BACKGROUND (pseudo-3D wave grid) =====
+    const bg = document.getElementById("bg3d");
+    const bctx = bg.getContext("2d");
+
+    function resizeBG(){
+      bg.width = window.innerWidth * devicePixelRatio;
+      bg.height = window.innerHeight * devicePixelRatio;
+      bg.style.width = window.innerWidth + "px";
+      bg.style.height = window.innerHeight + "px";
+      bctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+    }
+
+    let t = 0;
+    const grid = { cols: 46, rows: 28, size: 26 }; // можно менять "глубину" эффекта
+    function project(x, y, z){
+      // лёгкая перспектива
+      const cx = window.innerWidth / 2;
+      const cy = window.innerHeight / 2 + 60;
+
+      const depth = 520; // чем меньше, тем сильнее перспектива
+      const scale = depth / (depth + z);
+
+      return {
+        x: cx + (x - cx) * scale,
+        y: cy + (y - cy) * scale
+      };
+    }
+
+    function drawBG(){
+      bctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+
+      // параметры "волны"
+      t += 0.012;
+      const amp = 90; // высота волны
+      const speed = 1.2;
+
+      // цвет линий
+      bctx.lineWidth = 1;
+      bctx.globalAlpha = 0.85;
+
+      // рисуем линии сетки
+      for (let r = 0; r < grid.rows; r++){
+        bctx.beginPath();
+        for (let c = 0; c < grid.cols; c++){
+          const x = (window.innerWidth/2) + (c - grid.cols/2) * grid.size;
+          const y = (window.innerHeight/2) + (r - grid.rows/2) * grid.size;
+
+          const z = (Math.sin((c*0.35) + t*speed) + Math.cos((r*0.32) + t*speed)) * amp;
+
+          const p = project(x, y, 240 + z + r*10); // r*10 даёт “глубину” вдаль
+
+          if (c === 0) bctx.moveTo(p.x, p.y);
+          else bctx.lineTo(p.x, p.y);
+        }
+        bctx.strokeStyle = "rgba(255, 213, 74, 0.10)";
+        bctx.stroke();
+      }
+
+      for (let c = 0; c < grid.cols; c++){
+        bctx.beginPath();
+        for (let r = 0; r < grid.rows; r++){
+          const x = (window.innerWidth/2) + (c - grid.cols/2) * grid.size;
+          const y = (window.innerHeight/2) + (r - grid.rows/2) * grid.size;
+
+          const z = (Math.sin((c*0.35) + t*speed) + Math.cos((r*0.32) + t*speed)) * amp;
+
+          const p = project(x, y, 240 + z + r*10);
+
+          if (r === 0) bctx.moveTo(p.x, p.y);
+          else bctx.lineTo(p.x, p.y);
+        }
+        bctx.strokeStyle = "rgba(0, 170, 255, 0.08)";
+        bctx.stroke();
+      }
+
+      // лёгкая дымка
+      const grad = bctx.createRadialGradient(
+        window.innerWidth*0.5, window.innerHeight*0.35, 40,
+        window.innerWidth*0.5, window.innerHeight*0.35, Math.max(window.innerWidth, window.innerHeight)
+      );
+      grad.addColorStop(0, "rgba(255,255,255,0.02)");
+      grad.addColorStop(1, "rgba(0,0,0,0)");
+      bctx.fillStyle = grad;
+      bctx.globalAlpha = 1;
+      bctx.fillRect(0,0,window.innerWidth,window.innerHeight);
+
+      requestAnimationFrame(drawBG);
+    }
+
+    // ===== Fireworks =====
+    const fx = document.getElementById("fx");
+    const fctx = fx.getContext("2d");
+
+    function resizeFX(){
+      fx.width = window.innerWidth * devicePixelRatio;
+      fx.height = window.innerHeight * devicePixelRatio;
+      fx.style.width = window.innerWidth + "px";
+      fx.style.height = window.innerHeight + "px";
+      fctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+    }
+
+    window.addEventListener("resize", () => {
+      resizeBG();
+      resizeFX();
+    });
+
+    resizeBG();
+    resizeFX();
+    requestAnimationFrame(drawBG);
+
+    let particles = [];
+    let running = false;
+    let stopAt = 0;
+
+    function burst(x, y){
+      const count = Math.floor(rand(70, 110));
+      const baseHue = rand(0, 360);
+      for (let i = 0; i < count; i++){
+        const angle = rand(0, Math.PI * 2);
+        const speed = rand(2.2, 6.2);
+        particles.push({
+          x, y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          life: rand(42, 78),
+          hue: (baseHue + rand(-30, 30) + 360) % 360,
+          size: rand(1.2, 2.8),
+          alpha: 1
+        });
+      }
+    }
+
+    function tickFX(){
+      if (!running) return;
+
+      fctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      fctx.globalCompositeOperation = "lighter";
+      const now = performance.now();
+
+      if (now < stopAt && Math.random() < 0.20){
+        burst(rand(80, window.innerWidth - 80), rand(80, window.innerHeight * 0.55));
+      }
+
+      for (let i = particles.length - 1; i >= 0; i--){
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+
+        p.vy += 0.04;
+        p.vx *= 0.985;
+        p.vy *= 0.985;
+
+        p.life -= 1;
+        p.alpha = Math.max(0, p.life / 78);
+
+        fctx.beginPath();
+        fctx.fillStyle = `hsla(${p.hue}, 100%, 65%, ${p.alpha})`;
+        fctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        fctx.fill();
+
+        if (p.life <= 0) particles.splice(i, 1);
+      }
+
+      if (now >= stopAt && particles.length < 10){
+        running = false;
+        fctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+        return;
+      }
+
+      requestAnimationFrame(tickFX);
+    }
+
+    function startFireworks(ms = 3200){
+      stopAt = performance.now() + ms;
+      if (!running){
+        running = true;
+        requestAnimationFrame(tickFX);
+      }
+      burst(window.innerWidth * 0.5, window.innerHeight * 0.30);
+      burst(window.innerWidth * 0.36, window.innerHeight * 0.44);
+      burst(window.innerWidth * 0.64, window.innerHeight * 0.41);
+    }
+
+    function celebrate(){
+      document.getElementById("messageBox").classList.add("show");
+      startFireworks(3400);
+    }
+
+    // ===== Card Parallax =====
+    const card = document.getElementById("card");
+    const wrap = document.querySelector(".wrap");
+
+    wrap.addEventListener("mousemove", (e) => {
+      const r = card.getBoundingClientRect();
+      const cx = r.left + r.width / 2;
+      const cy = r.top + r.height / 2;
+      const dx = (e.clientX - cx) / (r.width / 2);
+      const dy = (e.clientY - cy) / (r.height / 2);
+      const rx = clamp(-dy * 6, -8, 8);
+      const ry = clamp(dx * 8, -10, 10);
+      card.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
+    });
+
+    wrap.addEventListener("mouseleave", () => {
+      card.style.transform = "rotateX(0deg) rotateY(0deg)";
+    });
+  </script>
+</body>
+</html>
